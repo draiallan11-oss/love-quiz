@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Our Love Quiz</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600;800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, tender and playful
+   IDEA a game card slipped into an advent calendar: one question per card, kisses to win against the clock
+   PICTURE a row of heart stamps that fill as answers come in, then the question card with its draining timer
+   COLOUR deep raspberry ground, powder pink, white, warm gold for points and the dare
+   TYPE Gloock (titles) + Figtree (text), Caveat for Allan's little notes
+   LAYOUT one centred 640px column: title, hearts, score, card; same on a phone, all in one screen */
+:root{color-scheme:light dark;--bg:light-dark(#b0123f,#3a0717);--deep:light-dark(#8a0b30,#25040e);--card:light-dark(#fff,#1d0a10);--ink:light-dark(#2a0612,#fbe9ee);--soft:light-dark(#7a4a58,#d9a9b6);--pink:light-dark(#ffd3df,#ff9db7);--rose:light-dark(#e0245e,#ff5c8a);--gold:#ffc24a;--line:light-dark(#f1d4dc,#4a1a28);--ok:light-dark(#1f8a4c,#5fd68f);--no:light-dark(#c0392b,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:#fff;font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding-block:clamp(24px,5vw,56px) 48px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font:400 clamp(34px,7vw,52px)/1.05 Gloock,Georgia,serif;letter-spacing:-.02em;margin:0 0 8px}
+.hand{font:600 clamp(22px,4.5vw,27px)/1.2 Caveat,cursive;color:var(--pink)}
+.rule{margin:14px 0 22px;color:#ffe3ea}
+.rule b{color:var(--gold)}
+.hearts{display:grid;grid-template-columns:repeat(var(--n,10),minmax(0,1fr));gap:clamp(4px,1.5vw,10px);margin-bottom:8px}
+.hearts svg{width:100%;height:auto;display:block}
+.hearts path{fill:var(--deep);stroke:var(--pink);stroke-width:2;transition:fill .4s;transform-origin:50% 50%}
+.hearts .on path{fill:var(--pink);stroke:#fff}
+.hearts .miss path{fill:transparent;stroke:color-mix(in srgb,var(--pink) 40%,transparent)}
+.hearts .claimed path{fill:var(--gold);stroke:#fff}
+.hearts .now path{stroke:var(--gold);stroke-width:3.5}
+.tally{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:#ffe3ea;margin-bottom:18px}
+.tally b{color:var(--gold);font-size:18px}
+.card{background:var(--card);color:var(--ink);border-radius:22px;padding:clamp(20px,5vw,34px);box-shadow:0 2px 0 var(--deep),0 18px 40px -20px rgba(0,0,0,.45)}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.num{font:400 15px Gloock,serif;color:var(--rose)}
+.secs{font:800 20px Figtree,sans-serif;font-variant-numeric:tabular-nums;color:var(--rose);white-space:nowrap}
+.secs.low{color:var(--no)}
+.timer{height:8px;border-radius:99px;background:var(--line);margin:10px 0 4px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--rose);border-radius:99px;transform-origin:left}
+.q{font:400 clamp(25px,5.4vw,34px)/1.12 Gloock,Georgia,serif;letter-spacing:-.01em;margin:12px 0 20px}
+.opts{display:grid;gap:10px}
+.opt{font:600 16px/1.35 Figtree,sans-serif;text-align:left;padding:14px 16px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s}
+.opt:hover:not(:disabled){border-color:var(--rose)}
+.opt:focus-visible,.btn:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt:disabled{cursor:default}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.opt.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 12%,transparent)}
+.opt.dim{opacity:.5}
+.verdict{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.verdict p{margin:0 0 4px}
+.verdict .hand,.card .hand{color:var(--rose)}
+.pts{color:var(--rose);font-weight:800}
+.btn{font:800 16px Figtree,sans-serif;background:var(--rose);color:#fff;border:0;border-radius:999px;padding:14px 26px;min-height:48px;cursor:pointer;margin-top:16px}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.6;cursor:wait}
+.ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
+.big{font:400 clamp(64px,16vw,104px)/1 Gloock,serif;color:var(--rose);letter-spacing:-.03em}
+.gage{margin-top:18px;padding:18px;border-radius:16px;background:color-mix(in srgb,var(--gold) 22%,var(--card));border:2px solid var(--gold)}
+.gage strong{font:400 22px Gloock,serif}
+.recap{list-style:none;padding:0;margin:18px 0 0;font-size:15px}
+.recap li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.recap .ic{font-weight:800;width:1.2em}
+.recap .y{color:var(--ok)}.recap .n{color:var(--no)}
+.recap .p{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.foot{margin-top:22px;text-align:center;font-size:14px;color:#ffe3ea}
+.link{background:none;border:0;color:#ffe3ea;text-decoration:underline;font:600 14px Figtree,sans-serif;cursor:pointer;padding:8px}
+.ansbox{display:grid;gap:10px}
+.ansbox input{font:600 18px Figtree,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);width:100%}
+.ansbox input:focus{outline:none;border-color:var(--rose)}
+.ansbox input:disabled{opacity:1}
+.ansbox.good input{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 10%,transparent)}
+.ansbox.bad input{border-color:var(--no);background:color-mix(in srgb,var(--no) 8%,transparent)}
+.ansbox .btn{margin-top:0;justify-self:start}
+.real{margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--rose) 8%,transparent)}
+.real span{display:block;font-size:14px;color:var(--soft)}
+.real b{font-size:18px}
+.claim{font:600 15px Figtree,sans-serif;background:none;border:2px dashed var(--rose);color:var(--rose);border-radius:999px;padding:10px 16px;margin-top:10px;cursor:pointer}
+.recap .mine{color:var(--soft)}
+/* editor */
+.ed h2{font:400 28px/1.1 Gloock,serif;margin:0 0 6px}
+.ed .help{color:var(--soft);font-size:15px;margin:0 0 16px}
+.eq{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px;display:grid;gap:8px}
+.eq .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ed label{font-size:14px;font-weight:600;color:var(--soft);display:grid;gap:4px}
+.ed input{font:16px Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);width:100%}
+.ed input:focus{outline:2px solid var(--rose);border-color:var(--rose)}
+.ed .ok input{border-color:var(--ok)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:8px}
+.del{background:none;border:0;color:var(--no);font:600 14px Figtree,sans-serif;cursor:pointer;padding:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row .btn{margin-top:0}
+.msg{font-size:15px;margin-top:10px;color:var(--soft)}
+.small{width:6em!important}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.hearts .pop path{animation:pop .5s ease-out}
+@media(prefers-reduced-motion:reduce){.hearts .pop path{animation:none}.hearts path{transition:none}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <h1>How many kisses will you win?</h1>
+  <div class="hand">A little quiz about us, from Allan</div>
+  <p class="rule" id="rule"></p>
+  <div class="hearts" id="hearts" aria-hidden="true"></div>
+  <div class="tally"><span id="prog"></span><span><b id="kiss">0</b> kisses won</span></div>
+  <div class="card" id="card" aria-live="polite"></div>
+  <p class="foot">I love you. See you at the next door of the calendar.</p>
+</div>
+
+<script type="application/json" id="quizdata">{"seconds":45,"questions":[
+{"q":"What is the first thing I said to Huei when I saw you for the first time?","a":"Damn, she is beautiful! Who is she?","keys":["beautiful","who is she"],"ok":"Love at first sight, literally.","ko":"I couldn't take my eyes off you."},
+{"q":"What did you buy on our first date that I loved?","a":"Crostinis","keys":["crostini"],"ok":"Best crostinis of my life.","ko":"How could you forget the crostinis!"},
+{"q":"Who thought about saying \"I love you\" first?","a":"Allan","choices":["Allan","Silvia"],"keys":[],"ok":"And I still think it every day.","ko":"Nope! Ask me about it next time we call."},
+{"q":"What food did you make me like again?","a":"Nutella","keys":["nutella"],"ok":"Guilty. One more spoon?","ko":"Brown, sweet, in a jar… you know it."},
+{"q":"How many km are there between us?","a":"About 875 km as the crow flies from Lille to Padua (around 1,100 km by road)","range":[800,1300],"keys":[],"ok":"Too many, but not for long.","ko":"Way too many, anyway."},
+{"q":"What is your best trip memory of us?","a":"There's no wrong answer here. Mine is when you sing.","keys":["*"],"ok":"There's no wrong answer to this one. Mine is when you sing.","ko":"Mine is when you sing."},
+{"q":"What do I love most about you?","a":"How you can be soooo cute about little things (your face expressions, your reactions, the things you say)","keys":["cute","little thing","face","expression","reaction"],"ok":"Exactly. Every single little thing.","ko":"It's how cute you are about the little things."}
+]}</script>
+
+<script>
+{
+const SRC='v1';
+const DATA=JSON.parse(document.getElementById('quizdata').textContent);
+const QUIZ=DATA.questions, N=QUIZ.length, SECS=Math.max(5,+DATA.seconds||45), MAXP=10;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H='<svg viewBox="0 0 40 36"><path d="M20 34 C8 25 2 18 2 11 C2 5.5 6.5 2 11 2 C14.8 2 17.8 4.2 20 7.5 C22.2 4.2 25.2 2 29 2 C33.5 2 38 5.5 38 11 C38 18 32 25 20 34Z"/></svg>';
+const KEY='quizSilvia2:'+N+':'+SRC.length;
+const fresh=()=>({i:0,ans:[],ok:[],pts:[],claimed:[]});
+let st=fresh(), tick=null, t0=0, pending=0;
+const total=()=>st.pts.reduce((s,p)=>s+(p||0),0);
+const right=()=>st.ok.filter(Boolean).length;
+const k=n=>n===1?'1 kiss':n+' kisses';
+const CH=it=>Array.isArray(it.choices)&&it.choices.length>1;
+
+/* Tolerant matching: case, accents, punctuation, plurals and small typos don't matter */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);
+function lev(a,b){const m=a.length,n=b.length;let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const close=(a,b)=>a===b||lev(a,b)<=(b.length>=8?2:b.length>=4?1:0);
+function hasPhrase(words,key){
+  if(!key.length)return false;
+  for(let s=0;s+key.length<=words.length;s++)if(key.every((w,j)=>close(words[s+j],w)))return true;
+  const joined=words.join(''),kj=key.join('');
+  return kj.length>=5&&joined.includes(kj);
+}
+function isRight(it,txt){
+  const words=norm(txt);if(!words.length)return false;
+  if((it.keys||[]).includes('*'))return true;
+  if(Array.isArray(it.range)){const m=String(txt).replace(/(\d)[\s.,'](?=\d{3}\b)/g,'$1').match(/\d+(?:[.,]\d+)?/);if(!m)return false;const n=parseFloat(m[0].replace(',','.'));return n>=it.range[0]&&n<=it.range[1]}
+  const keys=(it.keys&&it.keys.length?it.keys:[it.a]).map(norm);
+  return keys.some(key=>hasPhrase(words,key));
+}
+
+$('rule').innerHTML=`${N} questions, take your time. Every right answer is worth <b>10 kisses</b>. Get them all right and you also win <b>a dare of your choice</b>.`;
+$('hearts').style.setProperty('--n',N);
+
+function hearts(popAt){
+  $('hearts').innerHTML=QUIZ.map((_,j)=>{
+    const done=j in st.ok, cls=[done?(st.claimed[j]?'claimed':st.ok[j]?'on':'miss'):'',j===st.i&&st.i<N?'now':'',j===popAt?'pop':''].join(' ');
+    return `<span class="${cls}">${H}</span>`}).join('');
+  $('kiss').textContent=total();
+  $('prog').textContent=st.i<N?`Question ${st.i+1} of ${N}`:'Finished';
+}
+
+function ask(){
+  const it=QUIZ[st.i];
+  $('card').innerHTML=`<div class="num">Question ${st.i+1}</div>
+   <div class="q">${esc(it.q)}</div>
+   ${CH(it)?`<div class="opts" id="opts">${it.choices.map(c=>`<button class="opt" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`
+   :`<form class="ansbox" id="form"><input id="ans" autocomplete="off" autocapitalize="sentences" placeholder="Type your answer…" aria-label="Your answer"><button class="btn" type="submit">Answer</button></form>`}`;
+  hearts();
+  if(CH(it))$('opts').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(false,b.dataset.c));
+  else{$('form').onsubmit=e=>{e.preventDefault();if($('ans').value.trim())answer(false)};$('ans').focus({preventScroll:true})}
+}
+
+function answer(timeout,pick){
+  clearInterval(tick);
+  const it=QUIZ[st.i], ch=CH(it), txt=ch?(pick||''):$('ans').value.trim(), left=Math.max(0,SECS-(performance.now()-t0)/1000);
+  const good=!!txt&&(ch?txt===it.a:isRight(it,txt));
+  pending=MAXP;
+  st.ans[st.i]=txt;st.ok[st.i]=good;st.pts[st.i]=good?pending:0;st.claimed[st.i]=false;
+  if(ch)$('opts').querySelectorAll('.opt').forEach(b=>{b.disabled=true;const c=b.dataset.c;b.classList.add(c===it.a?'good':c===txt?'bad':'dim')});
+  else{$('ans').disabled=true;$('form').querySelector('button').remove();$('form').classList.add(good?'good':'bad')}
+  const last=st.i===N-1;
+  const head=good?`Right! <span class="pts">+${k(pending)}</span>`:timeout&&!txt?"Time's up! No kisses for this one.":timeout?"Time's up, and that's not quite it.":"Not quite…";
+  const v=document.createElement('div');v.className='verdict';v.id='verdict';
+  v.innerHTML=`<p><strong id="vh">${head}</strong></p>
+   ${good?'':`<div class="real"><span>The answer was</span><b>${esc(it.a)}</b></div>`}
+   <p class="hand">${esc(good?it.ok:it.ko)}</p>
+   ${!good&&txt&&!ch?`<button class="claim" id="claim">I meant the same thing, count it!</button>`:''}
+   <div><button class="btn" id="next">${last?'See my kisses':'Next question'}</button></div>`;
+  $('card').appendChild(v);
+  hearts(good?st.i:-1);
+  if($('claim'))$('claim').onclick=()=>{
+    st.ok[st.i]=true;st.claimed[st.i]=true;st.pts[st.i]=pending;
+    $('claim').remove();$('vh').innerHTML=`Okay, I trust you. <span class="pts">+${k(pending)}</span>`;
+    hearts(st.i);save();
+  };
+  $('next').onclick=()=>{st.i++;st.i<N?ask():end()};
+  $('next').focus({preventScroll:true});
+  save();
+}
+
+function end(){
+  clearInterval(tick);
+  const s=total(),r=right();
+  hearts();
+  const msg=r===N?'Perfect score. You know me by heart.':r>=7?"Not bad at all, I'm proud of you.":r>=4?'We still have things to tell each other.':"Looks like we need to call each other more often!";
+  $('card').innerHTML=`<div class="num">Your result</div>
+   <div class="big">${s}</div>
+   <div class="q" style="margin:6px 0">You won ${k(s)}.</div>
+   <p style="margin:0 0 6px">${r} right answer${r===1?'':'s'} out of ${N}, out of ${N*MAXP} possible kisses.</p>
+   <p class="hand" style="margin:0">${esc(msg)}</p>
+   ${r===N?`<div class="gage"><strong>And a dare of your choice!</strong><br>Choose wisely, I'm not allowed to say no.</div>`:''}
+   <p style="margin:16px 0 0">Take a screenshot and send it to me to claim your kisses. Gold hearts are the ones you counted yourself, I'll check them.</p>
+   <ul class="recap">${QUIZ.map((it,j)=>{const y=st.ok[j];return `<li><span class="ic ${y?'y':'n'}">${y?'✓':'✗'}</span><span>${esc(it.q)}<br><span class="mine">You said: ${esc(st.ans[j]||'(nothing)')}${st.claimed[j]?' (counted by you)':''}</span><br><b>${esc(it.a)}</b></span><span class="p">${st.pts[j]||0} ♡</span></li>`}).join('')}</ul>
+   <button class="btn ghost" id="again">Play again</button>`;
+  $('again').onclick=()=>{st=fresh();save();ask()};
+  save();
+}
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function start(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&Array.isArray(s.ok)&&Array.isArray(s.pts)){st=Object.assign(fresh(),s);if(st.i<N&&st.i in st.ok)st.i++}}catch(e){}
+  st.i>=N?end():ask();
+}
+start();
+
+}
+</script>
+
+</body>
+</html>
